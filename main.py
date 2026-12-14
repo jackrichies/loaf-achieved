@@ -42,15 +42,25 @@ def jpeg_dimensions(data):
 
 
 def checked_picture():
-    """Decode the embedded picture and hold it to the contest caps."""
+    """Decode the embedded picture and hold it to the contest caps.
+
+    The bytes are JPEG even though the output file is named entry.png;
+    that is intentional -- the gate accepts JPEG content under that name,
+    so the picture is written through unchanged rather than re-encoded.
+    """
     data = base64.b64decode(PICTURE_B64, validate=True)
     if not data.endswith(b"\xff\xd9"):
         raise ValueError("picture is missing its JPEG end marker")
     if len(data) > MAX_BYTES:
-        raise ValueError(f"picture is {len(data)} bytes, over the 1 MiB cap")
+        raise ValueError(
+            f"picture is {len(data)} bytes, "
+            f"{len(data) - MAX_BYTES} bytes over the {MAX_BYTES}-byte cap"
+        )
     width, height = jpeg_dimensions(data)
     if width > MAX_SIDE or height > MAX_SIDE:
-        raise ValueError(f"picture is {width}x{height}, over the 1024 cap")
+        raise ValueError(
+            f"picture is {width}x{height}, over the {MAX_SIDE}px-per-side cap"
+        )
     return data, width, height
 
 
